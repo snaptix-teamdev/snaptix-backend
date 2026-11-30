@@ -15,6 +15,7 @@ import { GoogleStrategy } from '../../core/guards/google-oauth/google.strategy';
 import { GoogleAuthGuard } from '../../core/guards/google-oauth/google-auth.guard';
 import { ProfileSettingsController } from './api/profile-settings.controller';
 import { ProfileSettingsAggregationService } from './application/profile-settings-aggregation.service';
+import { AdminSubscriptionPlansController } from './api/admin.controller';
 
 @Module({
   imports: [
@@ -73,6 +74,7 @@ import { ProfileSettingsAggregationService } from './application/profile-setting
     HomeController,
     GeoController,
     ProfileSettingsController,
+    AdminSubscriptionPlansController,
   ],
   providers: [
     GatewayConfig,
@@ -81,6 +83,16 @@ import { ProfileSettingsAggregationService } from './application/profile-setting
     ProfileSettingsAggregationService,
     GoogleStrategy,
     GoogleAuthGuard,
+    // {
+    //   provide: 'BILLING_HTTP_CLIENT',
+    //   inject: [CoreConfig],
+    //   useFactory(coreConfig: CoreConfig){
+    //     return createMicroserviceHttpClient({
+    //   baseURL: /* адрес billing из конфигурации */,
+    //   timeout: 5000,
+    // });
+    //   }
+    // },
   ],
   exports: [GatewayConfig],
 })

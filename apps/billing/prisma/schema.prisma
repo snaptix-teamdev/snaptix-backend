@@ -53,24 +53,27 @@ enum Currency {
 
 //тариф
 model SubscriptionPlan {
-  id                     String                @id @default(uuid(7)) @db.Uuid
-  tier                   PlanTier              @default(BUSINESS)
-  billingPeriod          BillingPeriod         @map("billing_period")
-  priceCents             Int                   @map("price_cents") @db.Integer
-  currency               Currency              @default(USD)
- 
-  externalProvaiderId    String?               @unique @map("stripe_price_id")
+  id                     String                     @id @default(uuid(7)) @db.Uuid
+  tier                   PlanTier                   @default(BUSINESS)
+  billingPeriod          BillingPeriod              @map("billing_period")
+  priceMinor             Int                        @map("price_minor") @db.Integer
+  currency               Currency                   @default(USD)
+  
+  //идентификатор тарифа во внешней платёжной системе - айди объекта прайс у страйп 
+  // externalProviderId     String?               @unique @map("external_provider_id")
 
   // Изменение цены — новая строка.
   // У старой версии isActive = false.
-  isActive          Boolean              @default(true) @map("is_active")
+  isActive               Boolean                     @default(true) @map("is_active")
 
-  subscriptions     UserSubscription[]   @relation("PlanSubscriptions")
-  nextSubscriptions UserSubscription[]   @relation("NextPlanSubscriptions")
-  periods           SubscriptionPeriod[] @relation("PlanPeriods")
+  subscriptions          UserSubscription[]          @relation("PlanSubscriptions")
+  nextSubscriptions      UserSubscription[]          @relation("NextPlanSubscriptions")
+  periods                SubscriptionPeriod[]        @relation("PlanPeriods")
+  // providerMappings       SubscriptionPlanProvider[]  @relation("PlanProviderMappings")
 
-  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz()
+  createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz()
+   
 
   @@map("subscription_plans")
 }
@@ -185,6 +188,31 @@ model Payment {
   @@index([status, expiresAt])
   @@map("payments")
 }
+
+//модель-связка между нашим внутренним тарифом и внешней платежной системой 
+// model SubscriptionPlanProvider {
+
+// id                  String             @id @default(uuid(7)) @db.Uuid
+
+// planId              String             @map("plan_id") @db.Uuid
+// plan                SubscriptionPlan   @relation("PlanProviderMappings", fields: [planId], references: [id])
+
+// provider            PaymentProvider    
+
+// // Основной ID внешнего объекта тарифа/цены
+// externalPriceId      String            @map("external_plan_id")   
+
+// // Дополнительный ID продукта, если провайдер разделяет продукт и цену (Stripe разделяет)
+// externalProductId    String?           @map("external_product_id")           
+
+// createdAt DateTime @default(now())     @map("created_at") @db.Timestamptz()
+// updatedAt DateTime @updatedAt          @map("updated_at") @db.Timestamptz()
+
+// @@unique([planId, provider])
+// @@unique([provider, externalPriceId])
+// @@map("subscription_plan_providers")
+// }
+
 
 //OUTBOX 
 model OutboxEvent {
