@@ -111,6 +111,16 @@ export class CoreConfig {
   })
   refreshTokenSecret: string;
 
+  @IsNotEmpty({
+    message: 'Set Env variable MICROSERVICE_BILLING_HOST, example: 0.0.0.0',
+  })
+  microserviceBillingHost: string;
+
+  @IsNotEmpty({
+    message: 'Set Env variable MICROSERVICE_BILLING_PORT, example: 9007',
+  })
+  microserviceBillingPort: number;
+
   constructor(private configService: ConfigService<any, true>) {
     this.port = parseInt(this.configService.get<string>('PORT'));
 
@@ -158,6 +168,11 @@ export class CoreConfig {
 
     this.accessTokenSecret = this.configService.get('ACCESS_TOKEN_SECRET');
     this.refreshTokenSecret = this.configService.get('REFRESH_TOKEN_SECRET');
+
+    this.microserviceBillingPort = parseInt(
+      this.configService.get('BILLING_PORT'),
+    );
+    this.microserviceBillingHost = this.configService.get('BILLING_HOST');
 
     configValidationUtility.validateConfig(this);
   }
