@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'apps/billing/src/infrastructure/prisma/prisma.service';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import { SubscriptionPlanConverter } from '../conventer/subscription.converter';
 import { SubscriptionPlanEntity } from '../domain/subscription-plan.entity';
 import { SubscriptionPlanKeyDto } from '../domain/dto/subscription-plan-key.dto';

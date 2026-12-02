@@ -1,5 +1,11 @@
 import { TestingModule, Test } from '@nestjs/testing';
 import { CqrsModule } from '@nestjs/cqrs';
+import {
+  PostgreSqlContainer,
+  StartedPostgreSqlContainer,
+} from '@testcontainers/postgresql';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 
 import { BillingPeriod, Currency, PlanTier } from '@snaptix/common';
 
@@ -9,11 +15,15 @@ import { PrismaService } from '../../../src/infrastructure/prisma/prisma.service
 import { SubscriptionsModule } from '../../../src/modules/subscriptions/subscriptions.module';
 import { SubscriptionsController } from '../../../src/modules/subscriptions/api/subscriptions.controller';
 
-//TODO: убрать скип, когда настроем тестовое окружение
-describe.skip('Create subscription plan integration', () => {
+jest.setTimeout(120_000);
+
+describe('Create subscription plan integration', () => {
   let moduleRef: TestingModule;
   let controller: SubscriptionsController;
   let prisma: PrismaService;
+  let postgresContainer: StartedPostgreSqlContainer;
+
+  const previousDatabaseUrl = process.env.POSTGRES_BILLING_URL;
 
   const payload = {
     tier: PlanTier.BUSINESS,
@@ -23,6 +33,36 @@ describe.skip('Create subscription plan integration', () => {
   };
 
   beforeAll(async () => {
+    postgresContainer = await new PostgreSqlContainer('postgres:17.9')
+      .withDatabase('snaptix_billing_test')
+      .start();
+
+    const databaseUrl = postgresContainer.getConnectionUri();
+    process.env.POSTGRES_BILLING_URL = databaseUrl;
+
+    const prismaExecutable = join(
+      process.cwd(),
+      'node_modules',
+      '.bin',
+      process.platform === 'win32' ? 'prisma.cmd' : 'prisma',
+    );
+
+    execFileSync(
+      prismaExecutable,
+      [
+        'db',
+        'push',
+        '--config=apps/billing/prisma/prisma.config.ts',
+        '--url',
+        databaseUrl,
+      ],
+      {
+        env: { ...process.env, POSTGRES_BILLING_URL: databaseUrl },
+        stdio: 'inherit',
+        shell: process.platform === 'win32',
+      },
+    );
+
     moduleRef = await Test.createTestingModule({
       imports: [
         configModule,
@@ -47,15 +87,19 @@ describe.skip('Create subscription plan integration', () => {
   });
 
   afterAll(async () => {
-    await prisma.subscriptionPlan.deleteMany({
-      where: {
-        tier: payload.tier,
-        billingPeriod: payload.billingPeriod,
-        currency: payload.currency,
-      },
-    });
-
-    await moduleRef.close();
+    try {
+      await moduleRef?.close();
+    } finally {
+      try {
+        await postgresContainer?.stop();
+      } finally {
+        if (previousDatabaseUrl === undefined) {
+          delete process.env.POSTGRES_BILLING_URL;
+        } else {
+          process.env.POSTGRES_BILLING_URL = previousDatabaseUrl;
+        }
+      }
+    }
   });
 
   it('creates and saves a subscription plan', async () => {
