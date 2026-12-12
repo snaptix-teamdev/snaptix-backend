@@ -68,14 +68,6 @@ export class FilesRepository {
     return result.map((f) => this.converter.fromPrismaModelToEntity(f));
   }
 
-  async findByEntityId(entityId: string): Promise<FileEntity | null> {
-    const result = await this.prisma.file.findFirst({
-      where: { entityId, deletedAt: null },
-    });
-
-    return result ? this.converter.fromPrismaModelToEntity(result) : null;
-  }
-
   async findManyByEntityId(entityId: string): Promise<FileEntity[]> {
     const result = await this.prisma.file.findMany({
       where: { entityId, deletedAt: null },
@@ -85,7 +77,7 @@ export class FilesRepository {
   }
 
   async softDeleteById(id: string): Promise<void> {
-    await this.prisma.file.update({
+    await this.prisma.file.updateMany({
       where: { id, deletedAt: null },
       data: { deletedAt: new Date() },
     });
