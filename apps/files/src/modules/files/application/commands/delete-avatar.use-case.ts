@@ -2,11 +2,11 @@ import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { FilesRepository } from '../../infrastructure/files.repository';
 import { Logger } from '@nestjs/common';
 import { S3Service } from '../../../../infrastructure/s3/s3.service';
-import { DomainException } from '@snaptix/common';
+import { DomainException, FileEntityType } from '@snaptix/common';
 import { FILES_ERRORS } from '@snaptix/contracts';
 
 class DeleteAvatarCommandPayload {
-  profileId: string;
+  storageKey: string;
 }
 
 export class DeleteAvatarCommand extends Command<void> {
@@ -28,10 +28,16 @@ export class DeleteAvatarUseCase implements ICommandHandler<
   ) {}
 
   async execute({ payload }: DeleteAvatarCommand): Promise<void> {
-    const file = await this.filesRepository.findByEntityId(payload.profileId);
+    const file = await this.filesRepository.findByStorageKey(
+      payload.storageKey,
+    );
 
-    if (!file) {
-      throw new DomainException(FILES_ERRORS.FILE_NOT_FOUND);
+    if (!file || file.deletedAt !== null) {
+      return;
+    }
+
+    if (file.entityType !== FileEntityType.USER_AVATAR) {
+      throw new DomainException(FILES_ERRORS.FILE_NOT_BELONG_ENTITY);
     }
 
     try {
