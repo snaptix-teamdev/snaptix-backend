@@ -1,4 +1,4 @@
-import { SubscriptionPlanSchemas } from '@snaptix/contracts/schemas/subscription.plan.schemas';
+import { SubscriptionPlanSchemas } from '../../schemas/subscription.plan.schemas';
 import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
@@ -10,5 +10,3 @@ const payload = z.object({
 });
 
 export class CreateSubscriptionPlanPayload extends createZodDto(payload) {}
-
-//createZodDto(payload) — создаёт класс на основе Zod-схемы.

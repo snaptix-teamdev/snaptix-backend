@@ -2,13 +2,13 @@ import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import {
   BillingPeriod,
   Currency,
+  DomainException,
   ISubscriptionPlan,
   PlanTier,
-} from '@snaptix/common/interfaces/billing/subscription-plan/subscription-plan.interface';
+} from '@snaptix/common';
 import { SubscriptionPlanRepository } from '../../infrastructure/subscription-plan.repository';
 import { SubscriptionPlanEntity } from '../../domain/subscription-plan.entity';
-import { DomainException } from '@snaptix/common';
-import { BILLING_ERRORS } from '@snaptix/contracts/constants/errors/billing.errors';
+import { BILLING_ERRORS } from '@snaptix/contracts';
 
 export class CreateSubscriptionPlanCommand extends Command<
   Pick<ISubscriptionPlan, 'id'>
@@ -58,17 +58,3 @@ export class CreateSubscriptionPlanUseCase implements ICommandHandler<CreateSubs
     return { id: savedSubscriptionPlan.id };
   }
 }
-
-// Сценарий - при создании тарифа:
-// 1. Администратор создаёт тариф в Snaptix.
-// 2. Billing вызывает API Stripe/Platega.
-// 3. Платёжная система создаёт у себя объект тарифа или цены.
-// 4. Она возвращает идентификатор, например price_123.
-// 5. Мы сохраняем этот ID у себя как externalProviderId.
-
-// И далее при покупке подписки:
-// 1. Billing передаёт внешний ID тарифа платёжной системе.
-// 2. Она создаёт платёж или подписку.
-// 3. Пользователь оплачивает.
-// 4. Платёжная система отправляет нам webhook об успехе или ошибке.
-// 5. Billing обновляет наши Payment, SubscriptionPeriod и UserSubscription.

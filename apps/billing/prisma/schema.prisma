@@ -54,10 +54,10 @@ enum Currency {
 //тариф
 model SubscriptionPlan {
   id                     String                     @id @default(uuid(7)) @db.Uuid
-  tier                   PlanTier                   @default(BUSINESS)
+  tier                   PlanTier                 
   billingPeriod          BillingPeriod              @map("billing_period")
   priceMinor             Int                        @map("price_minor") @db.Integer
-  currency               Currency                   @default(USD)
+  currency               Currency                 
   
   //идентификатор тарифа во внешней платёжной системе - айди объекта прайс у страйп 
   // externalProviderId     String?               @unique @map("external_provider_id")

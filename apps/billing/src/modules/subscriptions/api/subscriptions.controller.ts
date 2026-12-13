@@ -1,17 +1,20 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { CreateSubscriptionPlanPayload } from '@snaptix/contracts/billing/create-subscription-plan/create-subscription-plan.payload';
 import { CreateSubscriptionPlanCommand } from '../application/commands/create-subscriptions-usecase';
-import { CreateSubscriptionPlanResponseDto } from '@snaptix/contracts/billing/create-subscription-plan/create-subsc-plan.response-dto';
+import {
+  BILLING_ROUTES,
+  CreateSubscriptionPlanResponseDto,
+  CreateSubscriptionPlanPayload,
+} from '@snaptix/contracts';
 
-@Controller('subscriptions') //ВЫНЕСТИ В КОНСТАНТУ БИБЛИОТЕКУ
+@Controller(BILLING_ROUTES.SUBSCRIPTIONS.BASE)
 export class SubscriptionsController {
   constructor(
     private commandBus: CommandBus,
     private queryBus: QueryBus,
   ) {}
 
-  @Post('plans')
+  @Post(BILLING_ROUTES.SUBSCRIPTIONS.CREATE_PLAN)
   async createSubscriptionPlan(
     @Body() body: CreateSubscriptionPlanPayload,
   ): Promise<CreateSubscriptionPlanResponseDto> {

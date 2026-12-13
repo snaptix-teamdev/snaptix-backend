@@ -15,7 +15,9 @@ import { GoogleStrategy } from '../../core/guards/google-oauth/google.strategy';
 import { GoogleAuthGuard } from '../../core/guards/google-oauth/google-auth.guard';
 import { ProfileSettingsController } from './api/profile-settings.controller';
 import { ProfileSettingsAggregationService } from './application/profile-settings-aggregation.service';
-import { AdminSubscriptionPlansController } from './api/admin.controller';
+import { SubscriptionPlansAdminController } from './api/admin/subscription-plans.admin.controller';
+import { createMicroserviceHttpClient } from '@snaptix/core';
+import { BILLING_HTTP_CLIENT } from './constants/http-client.tokens';
 
 @Module({
   imports: [
@@ -74,7 +76,7 @@ import { AdminSubscriptionPlansController } from './api/admin.controller';
     HomeController,
     GeoController,
     ProfileSettingsController,
-    AdminSubscriptionPlansController,
+    SubscriptionPlansAdminController,
   ],
   providers: [
     GatewayConfig,
@@ -83,16 +85,16 @@ import { AdminSubscriptionPlansController } from './api/admin.controller';
     ProfileSettingsAggregationService,
     GoogleStrategy,
     GoogleAuthGuard,
-    // {
-    //   provide: 'BILLING_HTTP_CLIENT',
-    //   inject: [CoreConfig],
-    //   useFactory(coreConfig: CoreConfig){
-    //     return createMicroserviceHttpClient({
-    //   baseURL: /* адрес billing из конфигурации */,
-    //   timeout: 5000,
-    // });
-    //   }
-    // },
+    {
+      provide: BILLING_HTTP_CLIENT,
+      inject: [CoreConfig],
+      useFactory(coreConfig: CoreConfig) {
+        return createMicroserviceHttpClient({
+          baseURL: coreConfig.microserviceBillingBaseUrl,
+          timeout: 5000,
+        });
+      },
+    },
   ],
   exports: [GatewayConfig],
 })
