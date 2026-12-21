@@ -37,10 +37,15 @@ import { ApiUnauthorizedCustomResponse } from '../../../core/swagger/unauthorize
 import { ApiBadRequestCustomResponse } from '../../../core/swagger/bad-request.swagger';
 import { ApiConflictCustomResponse } from '../../../core/swagger/conflict.swagger';
 import { ApiNotFoundCustomResponse } from '../../../core/swagger/not-found.swagger';
-import { ApiBearerAuth, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOperation,
+} from '@nestjs/swagger';
 import { ExtractLangFromCookie } from '../../../core/decorators/extract-lang-from-cookie.decorator';
 import { ProfileSettingsAggregationService } from '../application/profile-settings-aggregation.service';
 import { UUIDValidationOrBadRequestPipe } from '../../../core/pipes/uuid-validation.pipe';
+import { ApiForbiddenCustomResponse } from '../../../core/swagger/forbidden.swagger';
 
 @Controller({ path: 'users/me/profile-settings', version: '1' })
 @ApiBearerAuth()
@@ -80,8 +85,20 @@ export class ProfileSettingsController {
    * Установить аватар профиля
    */
   @Post('add-avatar')
-  @ApiOperation({ description: '' })
-  @ApiOkResponse({ type: AddAvatarResponseDto })
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    description: `
+Шаги добавления аватара:
+\n1. Получить \`presignedUrl\` и \`fileId\` (avatar/get-upload-url)
+\n2. После загрузки юзером фото - подтвердите (avatar/:fileId/confirm) загрузку передав \`fileId\` из шага 1
+\n3. Добавьте \`fileId\` в \`body\` запроса`,
+  })
+  @ApiCreatedResponse({ type: AddAvatarResponseDto })
+  @ApiBadRequestCustomResponse()
+  @ApiUnauthorizedCustomResponse()
+  @ApiForbiddenCustomResponse()
+  @ApiNotFoundCustomResponse()
+  @ApiConflictCustomResponse()
   async addAvatar(
     @ExtractUserFromRequest() user: UserContextDto,
     @Body() body: AddAvatarRequestDto,
@@ -179,8 +196,15 @@ export class ProfileSettingsController {
     await firstValueFrom(result);
   }
 
+  /**
+   * Удалить аватар профиля
+   */
   @Delete('avatar')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    description:
+      'При отсутствии аватара профиля, статус код возвращается также 204',
+  })
   @ApiUnauthorizedCustomResponse()
   @ApiNotFoundCustomResponse()
   async deleteAvatar(
