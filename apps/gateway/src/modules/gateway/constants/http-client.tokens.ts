@@ -1,0 +1,1 @@
+export const BILLING_HTTP_CLIENT = Symbol('BILLING_HTTP_CLIENT');

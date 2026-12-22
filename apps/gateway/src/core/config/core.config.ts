@@ -6,6 +6,8 @@ import {
   IsEnum,
   IsNotEmpty,
   IsNumber,
+  IsUrl,
+  Matches,
 } from 'class-validator';
 import {
   configValidationUtility,
@@ -111,6 +113,22 @@ export class CoreConfig {
   })
   refreshTokenSecret: string;
 
+  @Matches(/^https?:\/\//i, {
+    message:
+      'MICROSERVICE_BILLING_BASE_URL must start with http:// or https://',
+  })
+  @IsUrl(
+    {
+      protocols: ['http', 'https'],
+      require_protocol: true,
+      require_tld: false,
+    },
+    {
+      message: 'Set MICROSERVICE_BILLING_BASE_URL to a valid HTTP or HTTPS URL',
+    },
+  )
+  microserviceBillingBaseUrl: string;
+
   constructor(private configService: ConfigService<any, true>) {
     this.port = parseInt(this.configService.get<string>('PORT'));
 
@@ -158,6 +176,10 @@ export class CoreConfig {
 
     this.accessTokenSecret = this.configService.get('ACCESS_TOKEN_SECRET');
     this.refreshTokenSecret = this.configService.get('REFRESH_TOKEN_SECRET');
+
+    this.microserviceBillingBaseUrl = this.configService.get(
+      'MICROSERVICE_BILLING_BASE_URL',
+    );
 
     configValidationUtility.validateConfig(this);
   }
