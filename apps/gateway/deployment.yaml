@@ -95,6 +95,11 @@ spec:
                  secretKeyRef:
                    name: main-gateway-production-config-secret
                    key: MICROSERVICE_GEO_PORT
+             - name: MICROSERVICE_BILLING_BASE_URL
+               valueFrom:
+                 secretKeyRef:
+                   name: main-gateway-production-config-secret
+                   key: MICROSERVICE_BILLING_BASE_URL
              - name: GOOGLE_CLIENT_ID
                valueFrom:
                  secretKeyRef:

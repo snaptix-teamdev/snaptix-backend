@@ -9,3 +9,4 @@ export * from './user-accounts/session.interface';
 export * from './posts/post.interface';
 export * from './files/index';
 export * from './events/index';
+export * from './billing/subscription-plan/index';
