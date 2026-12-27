@@ -3,11 +3,18 @@ import { UAParser } from 'ua-parser-js';
 export function buildDeviceInfo(userAgent: string): string {
   const ua = UAParser(userAgent);
 
-  const deviceInfo = ua.device.type
-    ? `Device: ${ua.device.type} ${ua.device.vendor} ${ua.device.model};`
-    : '';
-  const osInfo = `OS: ${ua.os.name} ${ua.os.version};`;
-  const browserInfo = `Browser: ${ua.browser.name} ${ua.browser.version}`;
+  const device = [ua.device.type, ua.device.vendor, ua.device.model]
+    .filter(Boolean)
+    .join(' ');
+  const deviceInfo = ua.device.type ? `Device: ${device};` : '';
+
+  const os = [ua.os.name, ua.os.version].filter(Boolean).join(' ');
+  const osInfo = `OS: ${os || 'Unknown'};`;
+
+  const browser = [ua.browser.name, ua.browser.version]
+    .filter(Boolean)
+    .join(' ');
+  const browserInfo = `Browser: ${browser || 'Unknown'}`;
 
   return `${deviceInfo} ${osInfo} ${browserInfo}`;
 }
