@@ -179,6 +179,9 @@ export class ProfileSettingsController {
     await firstValueFrom(result);
   }
 
+  /**
+   * Удаление аватара профиля
+   */
   @Delete('avatar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiUnauthorizedCustomResponse()

@@ -30,7 +30,7 @@ export class LinkFileToEntityUseCase implements ICommandHandler<
   }: LinkFileToEntityCommand): Promise<LinkFileToEntityCommandResult> {
     const file = await this.filesRepository.findById(payload.fileId);
 
-    if (!file) {
+    if (!file || file.deletedAt !== null) {
       throw new DomainException(FILES_ERRORS.FILE_NOT_FOUND);
     }
 
@@ -40,7 +40,10 @@ export class LinkFileToEntityUseCase implements ICommandHandler<
       userId: payload.userId,
     });
 
-    file.markAsReady();
+    // При повторном запросе статус READY повторный перевод не нужен. Бросает исключение!
+    if (file.isConfirmed()) {
+      file.markAsReady();
+    }
 
     await this.filesRepository.update(file);
 
