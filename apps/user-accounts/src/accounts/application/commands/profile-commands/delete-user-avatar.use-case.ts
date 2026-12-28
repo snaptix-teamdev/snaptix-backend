@@ -1,5 +1,5 @@
 import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
 import {
   DeleteAvatarMsResponseDto,
   DeleteAvatarPayload,
@@ -27,6 +27,8 @@ export class DeleteUserAvatarUseCase implements ICommandHandler<
   DeleteUserAvatarCommand,
   void
 > {
+  private readonly logger = new Logger(DeleteUserAvatarUseCase.name);
+
   constructor(
     @Inject(MICROSERVICE_NAME.FILES) private files: ClientProxy,
     private usersRepository: UsersRepository,
@@ -39,14 +41,28 @@ export class DeleteUserAvatarUseCase implements ICommandHandler<
       throw new DomainException(USER_ACCOUNTS_ERRORS.USER_NOT_FOUND);
     }
 
-    await firstValueFrom(
-      this.files.send<DeleteAvatarMsResponseDto, DeleteAvatarPayload>(
-        FILES_MICROSERVICE_PATTERNS.FILES.DELETE_USER_AVATAR,
-        { profileId: user.profile.id },
-      ),
-    );
+    const oldStorageKey = user.profile.storageKey;
+
+    if (!oldStorageKey) {
+      return;
+    }
 
     user.removeAvatar();
     await this.usersRepository.update(user);
+
+    // TODO: Transactional Outbox
+    try {
+      await firstValueFrom(
+        this.files.send<DeleteAvatarMsResponseDto, DeleteAvatarPayload>(
+          FILES_MICROSERVICE_PATTERNS.FILES.DELETE_USER_AVATAR,
+          { storageKey: oldStorageKey },
+        ),
+      );
+    } catch (e) {
+      this.logger.warn(
+        `Failed to delete avatar: storageKey=${oldStorageKey}`,
+        e,
+      );
+    }
   }
 }

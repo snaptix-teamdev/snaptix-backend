@@ -1,9 +1,8 @@
 import { z } from 'zod';
-import { CommonSchemas } from '@snaptix/contracts';
 import { createZodDto } from 'nestjs-zod';
 
 const deleteAvatarPayloadSchema = z.object({
-  profileId: CommonSchemas.uuid,
+  storageKey: z.string().min(1),
 });
 
 export class DeleteAvatarPayload extends createZodDto(
